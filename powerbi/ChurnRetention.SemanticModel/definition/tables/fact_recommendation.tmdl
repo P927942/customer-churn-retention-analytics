@@ -1,0 +1,93 @@
+table fact_recommendation
+
+	measure 'Recommendation Net Benefit (Simulated)' = SUM(fact_recommendation[net_benefit])
+		formatString: £#,0
+
+	column rank
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: rank
+
+	column risk_band
+		dataType: string
+		summarizeBy: none
+		sourceColumn: risk_band
+
+	column value_band
+		dataType: string
+		summarizeBy: none
+		sourceColumn: value_band
+
+	column intervention
+		dataType: string
+		summarizeBy: none
+		sourceColumn: intervention
+
+	column customers
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: customers
+
+	column avg_churn_probability
+		dataType: double
+		summarizeBy: none
+		sourceColumn: avg_churn_probability
+
+	column retention_before
+		dataType: double
+		summarizeBy: none
+		sourceColumn: retention_before
+
+	column retention_after
+		dataType: double
+		summarizeBy: none
+		sourceColumn: retention_after
+
+	column revenue_at_risk
+		dataType: double
+		summarizeBy: none
+		sourceColumn: revenue_at_risk
+
+	column expected_revenue_saved
+		dataType: double
+		summarizeBy: none
+		sourceColumn: expected_revenue_saved
+
+	column margin_saved
+		dataType: double
+		summarizeBy: none
+		sourceColumn: margin_saved
+
+	column campaign_cost
+		dataType: double
+		formatString: £#,0
+		summarizeBy: none
+		sourceColumn: campaign_cost
+
+	column net_benefit
+		dataType: double
+		formatString: £#,0
+		summarizeBy: none
+		sourceColumn: net_benefit
+
+	column roi
+		dataType: double
+		formatString: 0.0"x"
+		summarizeBy: none
+		sourceColumn: roi
+
+	column segment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: segment
+
+	partition fact_recommendation = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\fact_recommendation.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    EmptyToNull = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				    Typed = Table.TransformColumnTypes(EmptyToNull, {{"rank", Int64.Type}, {"risk_band", type text}, {"value_band", type text}, {"intervention", type text}, {"customers", Int64.Type}, {"avg_churn_probability", type number}, {"retention_before", type number}, {"retention_after", type number}, {"revenue_at_risk", type number}, {"expected_revenue_saved", type number}, {"margin_saved", type number}, {"campaign_cost", type number}, {"net_benefit", type number}, {"roi", type number}, {"segment", type text}}, "en-US")
+				in
+				    Typed

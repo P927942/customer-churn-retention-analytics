@@ -1,0 +1,79 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "p2visual9",
+  "position": {
+    "x": 645,
+    "y": 200,
+    "z": 9000,
+    "width": 615,
+    "height": 500,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_survival"
+                    }
+                  },
+                  "Property": "day"
+                }
+              },
+              "queryRef": "fact_survival.day",
+              "nativeQueryRef": "day",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_survival"
+                    }
+                  },
+                  "Property": "Survival Probability"
+                }
+              },
+              "queryRef": "fact_survival.Survival Probability",
+              "nativeQueryRef": "Survival Probability"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Survival: share of new customers not yet lapsed (all customers, not filtered)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

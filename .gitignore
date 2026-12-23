@@ -1,0 +1,38 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Data: downloaded and rebuilt by run_pipeline.py
+data/raw/*
+data/interim/*
+data/processed/*
+!data/**/.gitkeep
+*.xlsx
+*.duckdb
+*.parquet
+
+# Secrets (none are used, this is a safety net)
+.env
+.env.*
+*.key
+*.pem
+credentials*.json
+
+# Power BI local settings and cache
+**/.pbi/
+*.pbix.bak
+
+# Archives, logs, editors, operating system
+*.zip
+*.log
+.vscode/
+.idea/
+.claude/
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*

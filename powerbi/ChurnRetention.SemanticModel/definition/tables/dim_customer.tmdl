@@ -1,0 +1,197 @@
+table dim_customer
+
+	measure 'Total Customers' = COUNTROWS(dim_customer)
+		formatString: #,0
+
+	measure 'Active Customers' = CALCULATE([Total Customers], dim_customer[is_lapsed] = 0)
+		formatString: #,0
+
+	measure 'Lapsed Customers' = CALCULATE([Total Customers], dim_customer[is_lapsed] = 1)
+		formatString: #,0
+
+	measure 'Lapse Rate' = DIVIDE([Lapsed Customers] + 0, [Total Customers])
+		formatString: 0.0%
+
+	measure 'Net Revenue' = SUM(dim_customer[net_revenue])
+		formatString: £#,0
+
+	measure 'Net Revenue Share' = DIVIDE([Net Revenue], CALCULATE([Net Revenue], ALLSELECTED(dim_customer)))
+		formatString: 0.0%
+
+	measure 'Expected Revenue 12M' = SUM(dim_customer[expected_revenue_12m])
+		formatString: £#,0
+
+	measure 'CLV 12M Margin' = SUM(dim_customer[clv_12m_margin])
+		formatString: £#,0
+
+	measure 'Average CLV' = AVERAGE(dim_customer[clv_12m_margin])
+		formatString: £#,0
+
+	measure 'Average 90-Day Lapse Risk' = AVERAGE(dim_customer[churn_probability])
+		formatString: 0.0%
+
+	measure 'Revenue at Risk' = SUM(dim_customer[revenue_at_risk])
+		formatString: £#,0
+
+	measure 'Revenue at Risk %' = DIVIDE([Revenue at Risk], CALCULATE([Expected Revenue 12M], dim_customer[is_lapsed] = 0))
+		formatString: 0.0%
+
+	measure 'Projected Revenue Saved (Simulated)' = SUM(dim_customer[expected_revenue_saved])
+		formatString: £#,0
+
+	measure 'Planned Campaign Cost (Simulated)' = SUM(dim_customer[campaign_cost])
+		formatString: £#,0
+
+	measure 'Projected Net Benefit (Simulated)' = SUM(dim_customer[net_benefit])
+		formatString: £#,0
+
+	measure 'Projected ROI (Simulated)' = DIVIDE([Projected Net Benefit (Simulated)], [Planned Campaign Cost (Simulated)])
+		formatString: 0.00"x"
+
+	column customer_id
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column country
+		dataType: string
+		summarizeBy: none
+		sourceColumn: country
+
+	column market
+		dataType: string
+		summarizeBy: none
+		sourceColumn: market
+
+	column cohort_month
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: cohort_month
+
+	column first_order_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: first_order_date
+
+	column last_order_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: last_order_date
+
+	column order_days
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: order_days
+
+	column net_revenue
+		dataType: double
+		summarizeBy: none
+		sourceColumn: net_revenue
+
+	column recency_days
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: recency_days
+
+	column is_lapsed
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: is_lapsed
+
+	column rfm_segment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: rfm_segment
+
+	column p_alive
+		dataType: double
+		summarizeBy: none
+		sourceColumn: p_alive
+
+	column expected_revenue_12m
+		dataType: double
+		summarizeBy: none
+		sourceColumn: expected_revenue_12m
+
+	column clv_12m_margin
+		dataType: double
+		summarizeBy: none
+		sourceColumn: clv_12m_margin
+
+	column churn_probability
+		dataType: double
+		summarizeBy: none
+		sourceColumn: churn_probability
+
+	column revenue_at_risk
+		dataType: double
+		summarizeBy: none
+		sourceColumn: revenue_at_risk
+
+	column risk_band
+		dataType: string
+		summarizeBy: none
+		sourceColumn: risk_band
+		sortByColumn: risk_band_sort
+
+	column value_band
+		dataType: string
+		summarizeBy: none
+		sourceColumn: value_band
+		sortByColumn: value_band_sort
+
+	column intervention
+		dataType: string
+		summarizeBy: none
+		sourceColumn: intervention
+
+	column expected_revenue_saved
+		dataType: double
+		summarizeBy: none
+		sourceColumn: expected_revenue_saved
+
+	column margin_saved
+		dataType: double
+		summarizeBy: none
+		sourceColumn: margin_saved
+
+	column campaign_cost
+		dataType: double
+		formatString: £#,0
+		summarizeBy: none
+		sourceColumn: campaign_cost
+
+	column net_benefit
+		dataType: double
+		formatString: £#,0
+		summarizeBy: none
+		sourceColumn: net_benefit
+
+	column risk_band_sort
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: risk_band_sort
+
+	column value_band_sort
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: value_band_sort
+
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	partition dim_customer = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\dim_customer.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    EmptyToNull = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				    Typed = Table.TransformColumnTypes(EmptyToNull, {{"customer_id", Int64.Type}, {"country", type text}, {"market", type text}, {"cohort_month", type date}, {"first_order_date", type date}, {"last_order_date", type date}, {"order_days", Int64.Type}, {"net_revenue", type number}, {"recency_days", Int64.Type}, {"is_lapsed", Int64.Type}, {"rfm_segment", type text}, {"p_alive", type number}, {"expected_revenue_12m", type number}, {"clv_12m_margin", type number}, {"churn_probability", type number}, {"revenue_at_risk", type number}, {"risk_band", type text}, {"value_band", type text}, {"intervention", type text}, {"expected_revenue_saved", type number}, {"margin_saved", type number}, {"campaign_cost", type number}, {"net_benefit", type number}, {"risk_band_sort", Int64.Type}, {"value_band_sort", Int64.Type}, {"status", type text}}, "en-US")
+				in
+				    Typed

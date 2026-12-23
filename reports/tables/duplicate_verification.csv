@@ -1,0 +1,3 @@
+duplicate_type,lines,invoices,lines_without_twin,sales_value_gbp,cancelled_value_gbp,net_value_gbp,relevant_sales_lines,relevant_sales_gbp
+Same record in both sheets,22523,1088,0.0,438852.65,-61364.2,377488.45,14445,309523.75
+Same record twice in one sheet,11812,4387,,57481.47,-3253.05,54228.42,11610,56358.26

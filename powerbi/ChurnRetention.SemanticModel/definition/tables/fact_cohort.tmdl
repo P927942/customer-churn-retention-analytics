@@ -1,0 +1,60 @@
+table fact_cohort
+
+	measure 'Retention Rate' = DIVIDE(CALCULATE(SUM(fact_cohort[active_customers]), fact_cohort[is_partial_month] = 0), CALCULATE(SUM(fact_cohort[cohort_size]), fact_cohort[is_partial_month] = 0))
+		formatString: 0.0%
+
+	measure 'Comparable Retention' = DIVIDE(CALCULATE(SUM(fact_cohort[active_customers]), fact_cohort[is_comparable] = 1), CALCULATE(SUM(fact_cohort[cohort_size]), fact_cohort[is_comparable] = 1))
+		formatString: 0.0%
+
+	measure 'Month 1 Retention' = CALCULATE([Comparable Retention], fact_cohort[month_number] = 1)
+		formatString: 0.0%
+
+	measure 'Month 12 Retention' = CALCULATE([Comparable Retention], fact_cohort[month_number] = 12)
+		formatString: 0.0%
+
+	column cohort_month
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: cohort_month
+
+	column cohort_label
+		dataType: string
+		summarizeBy: none
+		sourceColumn: cohort_label
+
+	column month_number
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: month_number
+
+	column cohort_size
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: cohort_size
+
+	column active_customers
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: active_customers
+
+	column is_partial_month
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: is_partial_month
+
+	column is_comparable
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: is_comparable
+
+	partition fact_cohort = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\fact_cohort.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    EmptyToNull = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				    Typed = Table.TransformColumnTypes(EmptyToNull, {{"cohort_month", type date}, {"cohort_label", type text}, {"month_number", Int64.Type}, {"cohort_size", Int64.Type}, {"active_customers", Int64.Type}, {"is_partial_month", Int64.Type}, {"is_comparable", Int64.Type}}, "en-US")
+				in
+				    Typed

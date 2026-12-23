@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Churn &amp; Retention Intelligence</title>
+<style>
+:root{--ink:#191919;--muted:#666;--line:#e4e4e4;--blue:#257de0;--panel:#fff;--page:#f6f7f9}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--page)}
+header{background:var(--panel);border-bottom:1px solid var(--line);padding:16px 24px 0}h1{font-size:20px;margin:0}
+.sub{color:var(--muted);margin:2px 0 12px}nav{display:flex;flex-wrap:wrap;gap:4px}
+nav button{border:0;background:none;padding:9px 12px;font:inherit;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
+nav button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--blue)}
+main{max-width:1280px;margin:auto;padding:16px 24px}.filters{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin-bottom:14px}
+label{display:grid;gap:3px;font-size:12px;color:var(--muted)}select,.reset{font:inherit;color:var(--ink);padding:6px 8px;border:1px solid #ccc;border-radius:6px;background:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:12px}
+.kpi,.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.kpi b{display:block;font-size:24px;font-weight:600}.kpi span{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:12px}.panel{min-width:0}.wide{grid-column:1/-1}
+h2{font-size:15px;margin:0 0 2px}.note{color:var(--muted);font-size:12px;margin:2px 0 6px}.scroll{overflow:auto;max-height:430px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{position:sticky;top:0;background:#fff;color:var(--muted);font-weight:600}.text{text-align:left}
+</style></head><body>
+<header><h1>Customer Churn &amp; Retention Intelligence</h1><div class="sub" id="subtitle"></div><nav id="tabs" role="tablist"></nav></header>
+<main><div class="filters"><label>Market<select id="market"></select></label><label>Country<select id="country"></select></label>
+<label>RFM segment<select id="rfm_segment"></select></label><button class="reset" id="reset">Reset filters</button></div>
+<div id="page"></div></main>
+<script>/*PLOTLY*/</script>
+<script>const DATA = /*DATA*/;</script>
+<script>
+// ---------- helpers ----------
+const BLUE="#257de0", GREY="#9c9c9c", ORANGE="#f47230", SCALE=[[0,"#eef5fe"],[.35,"#84b9f3"],[.7,"#257de0"],[1,"#0e3d7e"]];
+const toRows=t=>{const k=Object.keys(t);return t[k[0]].map((_,i)=>Object.fromEntries(k.map(c=>[c,t[c][i]])))};
+const CUSTOMERS=toRows(DATA.customers), MONTHLY=toRows(DATA.monthly), BY_ID=new Map(CUSTOMERS.map(c=>[c.customer_id,c]));
+const sum=(r,k)=>r.reduce((a,x)=>a+(x[k]||0),0), pct=v=>isFinite(v)?(100*v).toFixed(1)+"%":"n/a";
+const money=v=>"£"+(Math.abs(v)>=1e6?(v/1e6).toFixed(2)+"M":Math.abs(v)>=1e4?(v/1e3).toFixed(1)+"k":Math.round(v).toLocaleString("en-GB"));
+const num=v=>Math.round(v).toLocaleString("en-GB"), uniq=a=>[...new Set(a)].sort();
+const groupBy=(rows,k)=>{const m=new Map();rows.forEach(r=>{if(!m.has(r[k]))m.set(r[k],[]);m.get(r[k]).push(r)});return m};
+const LAYOUT={margin:{l:60,r:16,t:8,b:44},height:360,font:{family:"Segoe UI, sans-serif",size:12,color:"#444"},paper_bgcolor:"#fff",plot_bgcolor:"#fff",xaxis:{gridcolor:"#eee",automargin:true},yaxis:{gridcolor:"#eee",automargin:true}};
+const draw=(id,traces,extra={})=>Plotly.newPlot(id,traces,{...LAYOUT,...extra,xaxis:{...LAYOUT.xaxis,...extra.xaxis},yaxis:{...LAYOUT.yaxis,...extra.yaxis}},{displayModeBar:false,responsive:true});
+const kpis=list=>`<div class="kpis">${list.map(([n,v])=>`<div class="kpi"><span>${n}</span><b>${v}</b></div>`).join("")}</div>`;
+const panel=(id,title,note="",wide=false)=>`<section class="panel ${wide?"wide":""}"><h2>${title}</h2>${note?`<p class="note">${note}</p>`:""}<div id="${id}"></div></section>`;
+const table=(id,cols,rows)=>{document.getElementById(id).innerHTML=`<div class="scroll"><table><tr>${cols.map(c=>`<th class="${c[2]?"":"text"}">${c[0]}</th>`).join("")}</tr>${rows.map(r=>`<tr>${cols.map(c=>`<td class="${c[2]?"":"text"}">${c[2]?c[2](r[c[1]]):r[c[1]]}</td>`).join("")}</tr>`).join("")}</table></div>`};
+const hbar=(id,names,values,label,color=BLUE)=>draw(id,[{type:"bar",orientation:"h",y:names,x:values,marker:{color},text:values.map(label),textposition:"auto",hovertemplate:"%{y}: %{text}<extra></extra>"}],{xaxis:{showticklabels:false}});
+const segments=rows=>[...groupBy(rows,"rfm_segment")].map(([name,r])=>({name,customers:r.length,revenue:sum(r,"net_revenue"),lapse:sum(r,"is_lapsed")/r.length,clv:sum(r,"clv_12m_margin")/r.length,future:sum(r,"expected_revenue_12m")})).sort((a,b)=>a.revenue-b.revenue);
+// ---------- pages: each function receives the filtered customers ----------
+const PAGES={
+"Executive Overview":(rows,ids)=>{
+  const active=rows.filter(r=>!r.is_lapsed);
+  page.innerHTML=kpis([["Customers",num(rows.length)],["Net revenue (2 years)",money(sum(rows,"net_revenue"))],["Lapse rate",pct(sum(rows,"is_lapsed")/rows.length)],["Expected revenue, next 12 months",money(sum(rows,"expected_revenue_12m"))],["Revenue at risk",money(sum(rows,"revenue_at_risk"))]])+
+  `<div class="grid">${panel("a","Monthly revenue",`December 2011 has 9 days only.`,true)}${panel("b","Net revenue by country","Top 10 in the current selection.")}${panel("c","Customers by status")}</div>`;
+  const m=groupBy(MONTHLY.filter(r=>ids.has(r.customer_id)),"month"), k=[...m.keys()].sort();
+  draw("a",[{type:"bar",x:k,y:k.map(x=>sum(m.get(x),"revenue")),marker:{color:BLUE},hovertemplate:"%{x}: £%{y:,.0f}<extra></extra>"}],{xaxis:{type:"category"},yaxis:{tickprefix:"£"}});
+  const c=[...groupBy(rows,"country")].map(([n,r])=>[n,sum(r,"net_revenue")]).sort((a,b)=>b[1]-a[1]).slice(0,10).reverse();
+  hbar("b",c.map(x=>x[0]),c.map(x=>x[1]),money);
+  hbar("c",["Lapsed","Active"],[rows.length-active.length,active.length],num);
+},
+"Churn (90-Day Lapse)":rows=>{
+  const active=rows.filter(r=>!r.is_lapsed), groups=[["1",1,1],["2",2,2],["3-5",3,5],["6-10",6,10],["11+",11,1e9]];
+  page.innerHTML=kpis([["Active customers",num(active.length)],["Lapsed customers",num(rows.length-active.length)],["Lapse rate",pct(sum(rows,"is_lapsed")/rows.length)],["Average 90-day lapse risk",active.length?pct(sum(active,"churn_probability")/active.length):"n/a"],["Model ROC-AUC (test)",DATA.test_auc]])+
+  `<div class="grid">${panel("a","Lapse rate by number of orders")}${panel("b","Lapse rate by segment")}${panel("c","Survival: share of new customers not yet lapsed",`All customers; not filtered. A lapse needs ${DATA.churn_days} silent days, so the curve is flat before that.`,true)}</div>`;
+  const v=groups.map(([n,a,b])=>{const g=rows.filter(r=>r.order_days>=a&&r.order_days<=b);return g.length?sum(g,"is_lapsed")/g.length:null});
+  draw("a",[{type:"bar",x:groups.map(g=>g[0]),y:v,marker:{color:BLUE},text:v.map(x=>x===null?"":pct(x)),hovertemplate:"%{x} orders: %{text}<extra></extra>"}],{xaxis:{type:"category",title:"Order days"},yaxis:{tickformat:".0%",range:[0,1]}});
+  const s=segments(rows).sort((a,b)=>a.lapse-b.lapse);hbar("b",s.map(x=>x.name),s.map(x=>x.lapse),pct);
+  draw("c",[{type:"scatter",mode:"lines",line:{shape:"hv",color:BLUE,width:2},x:DATA.survival.day,y:DATA.survival.survival_probability,hovertemplate:"Day %{x}: %{y:.1%}<extra></extra>"}],{hovermode:"x",xaxis:{title:"Days since first order"},yaxis:{tickformat:".0%",range:[0,1.02]}});
+},
+"Cohort Retention":(rows,ids)=>{
+  const size={},active={},index=m=>+m.slice(0,4)*12+ +m.slice(5);
+  rows.forEach(r=>size[r.cohort]=(size[r.cohort]||0)+1);
+  MONTHLY.forEach(r=>{if(ids.has(r.customer_id)){const c=BY_ID.get(r.customer_id).cohort,k=c+"|"+(index(r.month)-index(c));active[k]=(active[k]||0)+1}});
+  const last=index(DATA.partial_month)-1,cohorts=Object.keys(size).sort().filter(c=>index(c)<last),months=[...Array(23).keys()].map(i=>i+1);
+  const cell=(c,k)=>index(c)+k<=last?(active[c+"|"+k]||0)/size[c]:null;
+  const average=k=>{const u=cohorts.filter(c=>c!==DATA.left_truncated&&index(c)+k<=last),n=u.reduce((a,c)=>a+size[c],0);return n?u.reduce((a,c)=>a+(active[c+"|"+k]||0),0)/n:null};
+  page.innerHTML=kpis([1,3,6,12].map(k=>[`Month ${k} retention`,average(k)===null?"n/a":pct(average(k))]))+
+  `<div class="grid">${panel("a","Customers who bought again, by acquisition month","The December 2009 row holds existing customers, because history starts there. Averages exclude it.",true)}${panel("b","Average retention curve","",true)}</div>`;
+  const z=cohorts.map(c=>months.map(k=>cell(c,k)));
+  draw("a",[{type:"heatmap",x:months,y:cohorts.map(c=>`${c} (${size[c]})`),z,colorscale:SCALE,zmin:0,zmax:.5,xgap:2,ygap:2,text:z.map(r=>r.map(v=>v===null?"":Math.round(v*100))),texttemplate:"%{text}",hoverongaps:false,colorbar:{tickformat:".0%"},hovertemplate:"%{y}, month %{x}: %{z:.1%}<extra></extra>"}],{height:640,xaxis:{title:"Months since first purchase",dtick:1},yaxis:{autorange:"reversed",type:"category"}});
+  draw("b",[{type:"scatter",mode:"lines+markers",x:months.slice(0,18),y:months.slice(0,18).map(average),line:{color:BLUE,width:2},marker:{size:8},hovertemplate:"Month %{x}: %{y:.1%}<extra></extra>"}],{xaxis:{title:"Months since first purchase"},yaxis:{tickformat:".0%",rangemode:"tozero"}});
+},
+"Customer Lifetime Value":rows=>{
+  page.innerHTML=kpis([["Expected revenue, 12 months",money(sum(rows,"expected_revenue_12m"))],["CLV (12-month margin)",money(sum(rows,"clv_12m_margin"))],["Average CLV",money(sum(rows,"clv_12m_margin")/rows.length)],["Assumed gross margin",pct(DATA.gross_margin)]])+
+  `<div class="grid">${panel("a","Average 12-month CLV by segment","Discounted margin per customer.")}${panel("b","Past revenue and expected next 12 months","By segment. Past = 2 years.")}${panel("c","Top 50 customers by CLV","",true)}</div>`;
+  const s=segments(rows).sort((a,b)=>a.clv-b.clv);hbar("a",s.map(x=>x.name),s.map(x=>x.clv),money);
+  draw("b",[["Past revenue","revenue",GREY],["Expected 12 months","future",BLUE]].map(([name,k,color])=>({type:"bar",orientation:"h",name,y:s.map(x=>x.name),x:s.map(x=>x[k]),marker:{color},hovertemplate:`${name}: £%{x:,.0f}<extra></extra>`})),{barmode:"group",xaxis:{tickprefix:"£"},legend:{orientation:"h",y:1.1}});
+  table("c",[["Customer","customer_id"],["Country","country"],["Segment","rfm_segment"],["Past net revenue","net_revenue",money],["Expected 12 months","expected_revenue_12m",money],["CLV","clv_12m_margin",money]],[...rows].sort((a,b)=>b.clv_12m_margin-a.clv_12m_margin).slice(0,50));
+},
+"Customer Segmentation":rows=>{
+  const s=segments(rows),total=sum(rows,"net_revenue");
+  page.innerHTML=kpis([["Customers",num(rows.length)],["Segments",s.length],["Net revenue",money(total)]])+
+  `<div class="grid">${panel("a","Customers by segment")}${panel("b","Net revenue by segment")}${panel("c","Segment profile","",true)}</div>`;
+  hbar("a",s.map(x=>x.name),s.map(x=>x.customers),num);hbar("b",s.map(x=>x.name),s.map(x=>x.revenue),money);
+  table("c",[["Segment","name"],["Customers","customers",num],["Net revenue","revenue",money],["Revenue share","share",pct],["Lapse rate","lapse",pct],["Average CLV","clv",money]],s.reverse().map(x=>({...x,share:x.revenue/total})));
+},
+"Revenue at Risk":rows=>{
+  const active=rows.filter(r=>!r.is_lapsed),cost=sum(rows,"campaign_cost"),net=sum(rows,"net_benefit"),bands=["Low","Medium","High"];
+  page.innerHTML=kpis([["Revenue at risk",money(sum(rows,"revenue_at_risk"))],["Projected revenue saved*",money(sum(rows,"expected_revenue_saved"))],["Planned campaign cost*",money(cost)],["Projected net benefit*",money(net)],["Projected ROI*",cost?(net/cost).toFixed(2)+"x":"n/a"]])+
+  `<p class="note">* Simulated: the offers were never run. Offer effects, costs and the ${pct(DATA.gross_margin)} margin are assumptions to be tested with an A/B test.</p><div class="grid">${panel("a","Revenue at risk by lapse risk and customer value","Active customers in the current selection.")}${panel("b","Projected net benefit by strategy, same budget*","All customers; not filtered.")}${panel("c","Ranked actions*","All customers; not filtered.",true)}${panel("d","Top 50 customers to contact*","",true)}</div>`;
+  const z=bands.map(r=>bands.map(v=>sum(active.filter(x=>x.risk_band===r&&x.value_band===v),"revenue_at_risk")));
+  draw("a",[{type:"heatmap",x:bands,y:bands,z,colorscale:SCALE,xgap:3,ygap:3,showscale:false,text:z.map(r=>r.map(money)),texttemplate:"%{text}",hovertemplate:"Risk %{y}, value %{x}: %{text}<extra></extra>"}],{xaxis:{title:"Customer value"},yaxis:{title:"Lapse risk"}});
+  const t=toRows(DATA.strategies).sort((a,b)=>a.net_benefit-b.net_benefit);
+  hbar("b",t.map(x=>x.strategy),t.map(x=>x.net_benefit),money,t.map(x=>x.strategy==="Optimized plan"?BLUE:GREY));
+  table("c",[["Rank","rank"],["Segment","segment"],["Offer","intervention"],["Customers","customers",num],["Revenue at risk","revenue_at_risk",money],["Kept before","retention_before",pct],["Kept after","retention_after",pct],["Revenue saved","expected_revenue_saved",money],["Cost","campaign_cost",money],["Net benefit","net_benefit",money],["ROI","roi",v=>v.toFixed(2)+"x"]],toRows(DATA.recommendations));
+  table("d",[["Customer","customer_id"],["Country","country"],["Offer","intervention"],["Lapse risk","churn_probability",pct],["Revenue at risk","revenue_at_risk",money],["Cost","campaign_cost",money],["Net benefit","net_benefit",money]],rows.filter(r=>r.net_benefit).sort((a,b)=>b.net_benefit-a.net_benefit).slice(0,50));
+}};
+// ---------- filters and tabs ----------
+const page=document.getElementById("page"),FILTERS=["market","country","rfm_segment"],el=id=>document.getElementById(id);let current=Object.keys(PAGES)[0];
+const fill=(id,values)=>{const old=el(id).value;el(id).innerHTML=["All",...values].map(v=>`<option>${v}</option>`).join("");el(id).value=values.includes(old)?old:"All"};
+function render(){
+  const m=el("market").value;fill("country",uniq(CUSTOMERS.filter(c=>m==="All"||c.market===m).map(c=>c.country)));
+  const rows=CUSTOMERS.filter(c=>FILTERS.every(f=>el(f).value==="All"||c[f]===el(f).value));
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.textContent===current));
+  if(!rows.length){page.innerHTML='<div class="panel">No customers match these filters.</div>';return}
+  PAGES[current](rows,new Set(rows.map(r=>r.customer_id)));
+}
+el("subtitle").textContent=`UCI Online Retail II, data up to ${DATA.snapshot}. Lapsed = no order for more than ${DATA.churn_days} days. Many lapsed customers return later, so this is not confirmed loss.`;
+fill("market",uniq(CUSTOMERS.map(c=>c.market)));fill("rfm_segment",uniq(CUSTOMERS.map(c=>c.rfm_segment)));
+Object.keys(PAGES).forEach(n=>{const b=document.createElement("button");b.textContent=n;b.setAttribute("role","tab");b.onclick=()=>{current=n;render()};el("tabs").append(b)});
+FILTERS.forEach(f=>el(f).onchange=render);el("reset").onclick=()=>{FILTERS.forEach(f=>el(f).value="All");render()};render();
+</script></body></html>

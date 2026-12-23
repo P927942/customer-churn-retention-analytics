@@ -1,0 +1,7 @@
+intervention,fixed_cost,discount_rate,redeemed_cost,effect_low,effect_base,effect_high
+Reminder email,0.25,0.0,0.0,0.0,0.02,0.04
+Personalised product email,1.0,0.0,0.0,0.01,0.04,0.07
+Free shipping on next order,1.0,0.0,10.0,0.03,0.08,0.13
+10% voucher on next order,1.0,0.1,0.0,0.05,0.11,0.17
+Account manager call,15.0,0.0,0.0,0.05,0.15,0.25
+Account manager call + 10% voucher,16.0,0.1,0.0,0.09,0.22,0.35

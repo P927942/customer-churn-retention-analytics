@@ -1,0 +1,9 @@
+{
+  "status": "success",
+  "seconds_per_stage": {
+    "optimizer": 4.2,
+    "powerbi_data": 1.6,
+    "powerbi_project": 0.5,
+    "html_dashboard": 0.5
+  }
+}

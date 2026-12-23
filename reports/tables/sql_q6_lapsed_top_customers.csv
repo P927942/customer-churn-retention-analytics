@@ -1,0 +1,21 @@
+customer_id,country,order_days,recency_days,net_revenue
+16754,United Kingdom,19,372,54692.82
+13093,United Kingdom,43,275,53283.3
+17850,United Kingdom,23,372,50407.77
+13902,Denmark,5,632,30375.26
+13802,United Kingdom,18,138,25491.56
+12482,Sweden,5,576,21941.72
+15749,United Kingdom,2,235,21535.9
+13027,United Kingdom,19,113,17143.2
+15808,United Kingdom,21,306,17038.95
+16553,United Kingdom,16,163,16500.12
+16180,United Kingdom,11,100,16170.27
+12980,United Kingdom,21,157,15909.39
+13564,United Kingdom,25,354,15573.6
+15768,United Kingdom,33,115,15307.26
+17448,United Kingdom,13,529,14375.01
+18087,United Kingdom,12,290,13563.62
+13952,United Kingdom,11,217,12790.89
+13687,United Kingdom,1,438,11880.84
+14016,Ireland,11,161,11279.71
+14134,United Kingdom,11,382,11123.35

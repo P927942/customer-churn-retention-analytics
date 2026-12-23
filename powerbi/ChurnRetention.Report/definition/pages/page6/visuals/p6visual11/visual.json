@@ -1,0 +1,144 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "p6visual11",
+  "position": {
+    "x": 510,
+    "y": 200,
+    "z": 11000,
+    "width": 750,
+    "height": 500,
+    "tabOrder": 11000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_recommendation"
+                    }
+                  },
+                  "Property": "rank"
+                }
+              },
+              "queryRef": "fact_recommendation.rank",
+              "nativeQueryRef": "rank"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_recommendation"
+                    }
+                  },
+                  "Property": "segment"
+                }
+              },
+              "queryRef": "fact_recommendation.segment",
+              "nativeQueryRef": "segment"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_recommendation"
+                    }
+                  },
+                  "Property": "intervention"
+                }
+              },
+              "queryRef": "fact_recommendation.intervention",
+              "nativeQueryRef": "intervention"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_recommendation"
+                    }
+                  },
+                  "Property": "customers"
+                }
+              },
+              "queryRef": "fact_recommendation.customers",
+              "nativeQueryRef": "customers"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_recommendation"
+                    }
+                  },
+                  "Property": "campaign_cost"
+                }
+              },
+              "queryRef": "fact_recommendation.campaign_cost",
+              "nativeQueryRef": "campaign_cost"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_recommendation"
+                    }
+                  },
+                  "Property": "net_benefit"
+                }
+              },
+              "queryRef": "fact_recommendation.net_benefit",
+              "nativeQueryRef": "net_benefit"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_recommendation"
+                    }
+                  },
+                  "Property": "roi"
+                }
+              },
+              "queryRef": "fact_recommendation.roi",
+              "nativeQueryRef": "roi"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Ranked actions (simulated, not filtered)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

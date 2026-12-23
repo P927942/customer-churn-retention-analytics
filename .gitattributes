@@ -1,0 +1,7 @@
+* text=auto
+*.pbix binary
+*.png binary
+*.parquet binary
+# Keep generated files out of the GitHub language statistics
+dashboard/dashboard.html linguist-generated
+notebooks/*.ipynb linguist-documentation

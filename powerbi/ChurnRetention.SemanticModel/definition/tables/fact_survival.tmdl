@@ -1,0 +1,25 @@
+table fact_survival
+
+	measure 'Survival Probability' = IF(HASONEVALUE(fact_survival[day]), AVERAGE(fact_survival[survival_probability]))
+		formatString: 0.0%
+
+	column day
+		dataType: double
+		summarizeBy: none
+		sourceColumn: day
+
+	column survival_probability
+		dataType: double
+		summarizeBy: none
+		sourceColumn: survival_probability
+
+	partition fact_survival = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\fact_survival.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    EmptyToNull = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				    Typed = Table.TransformColumnTypes(EmptyToNull, {{"day", type number}, {"survival_probability", type number}}, "en-US")
+				in
+				    Typed

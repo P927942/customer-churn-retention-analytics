@@ -1,0 +1,30 @@
+measure,filter,expected_value
+Total Customers,none,5839.0
+Active Customers,none,2876.0
+Lapsed Customers,none,2963.0
+Lapse Rate,none,0.5074499058057886
+Net Revenue,none,16320906.169999998
+Net Revenue Share,none,1.0
+Expected Revenue 12M,none,6693817.371082167
+CLV 12M Margin,none,2226764.138140143
+Average CLV,none,381.3605305943043
+Average 90-Day Lapse Risk,none,0.5736489627179707
+Revenue at Risk,none,1418146.930986999
+Revenue at Risk %,none,0.2318146906622885
+Projected Revenue Saved (Simulated),none,81922.0436205076
+Planned Campaign Cost (Simulated),none,4999.985212975018
+Projected Net Benefit (Simulated),none,23672.73005420264
+Projected ROI (Simulated),none,4.734560012851966
+Order Revenue,none,16482649.690000001
+Orders,none,32717.0
+Average Order Value,none,503.7946538496806
+Buying Customers,none,5839.0
+Retention Rate,none,0.26995746902635614
+Comparable Retention,none,0.2385941049646211
+Month 1 Retention,none,0.20894883322628988
+Month 12 Retention,none,0.18412213740458017
+Recommendation Net Benefit (Simulated),none,23672.73005420264
+Revenue Previous Month,dim_date[month_name] = Nov 2011,969196.76
+Revenue Growth %,dim_date[month_name] = Nov 2011,0.15936698962963924
+Survival Probability,fact_survival[day] = 90,0.4074936001861762
+Strategy Net Benefit (Simulated),fact_strategy[strategy] = Optimized plan,23672.73005420264

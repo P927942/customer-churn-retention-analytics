@@ -1,0 +1,9 @@
+step,rows_before,rows_after,rows_removed,net_value_removed_gbp
+Remove days repeated in both sheets,1067371,1044848,22523,377488.45
+Remove exact duplicate lines,1044848,1033036,11812,54228.42
+Remove lines without customer ID,1033036,797885,235151,2565542.41
+Remove purchases reversed by a manual credit (both lines),797885,797863,22,-0.0
+Remove non-product codes,797863,794212,3651,-29508.75
+Remove zero or negative prices,794212,794152,60,0.0
+Remove purchases cancelled in full (both lines),794152,782106,12046,-0.0
+Move partial refunds to their own table,782106,770543,11563,-163149.65

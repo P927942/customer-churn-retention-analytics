@@ -1,0 +1,43 @@
+table fact_strategy
+
+	measure 'Strategy Net Benefit (Simulated)' = IF(HASONEVALUE(fact_strategy[strategy]), SUM(fact_strategy[net_benefit]))
+		formatString: £#,0
+
+	column strategy
+		dataType: string
+		summarizeBy: none
+		sourceColumn: strategy
+
+	column customers
+		dataType: double
+		summarizeBy: none
+		sourceColumn: customers
+
+	column campaign_cost
+		dataType: double
+		formatString: £#,0
+		summarizeBy: none
+		sourceColumn: campaign_cost
+
+	column net_benefit
+		dataType: double
+		formatString: £#,0
+		summarizeBy: none
+		sourceColumn: net_benefit
+
+	column roi
+		dataType: double
+		formatString: 0.0"x"
+		summarizeBy: none
+		sourceColumn: roi
+
+	partition fact_strategy = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\fact_strategy.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    EmptyToNull = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				    Typed = Table.TransformColumnTypes(EmptyToNull, {{"strategy", type text}, {"customers", type number}, {"campaign_cost", type number}, {"net_benefit", type number}, {"roi", type number}}, "en-US")
+				in
+				    Typed

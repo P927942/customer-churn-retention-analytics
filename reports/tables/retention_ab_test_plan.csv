@@ -1,0 +1,6 @@
+intervention,churn_without_offer,assumed_churn_with_offer,needed_per_group,customers_in_plan
+10% voucher on next order,0.761685609277846,0.677900192257283,449,4
+Account manager call,0.4819989691341815,0.4096991237640544,741,90
+Free shipping on next order,0.8076570349463631,0.7430444721506541,652,527
+Personalised product email,0.5378342554094085,0.5163208851930323,8454,1604
+Reminder email,0.5543735201731549,0.5432860497696919,31618,565

@@ -1,0 +1,56 @@
+table fact_orders
+
+	measure 'Order Revenue' = SUM(fact_orders[revenue])
+		formatString: £#,0
+
+	measure 'Orders' = COUNTROWS(fact_orders)
+		formatString: #,0
+
+	measure 'Average Order Value' = DIVIDE([Order Revenue], [Orders])
+		formatString: £#,0
+
+	measure 'Buying Customers' = DISTINCTCOUNT(fact_orders[customer_id])
+		formatString: #,0
+
+	measure 'Revenue Previous Month' = IF(HASONEVALUE(dim_date[month_name]), CALCULATE([Order Revenue], DATEADD(dim_date[date], -1, MONTH)))
+		formatString: £#,0
+
+	measure 'Revenue Growth %' = DIVIDE([Order Revenue] - [Revenue Previous Month], [Revenue Previous Month])
+		formatString: 0.0%
+
+	column customer_id
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column order_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: order_date
+
+	column revenue
+		dataType: double
+		summarizeBy: none
+		sourceColumn: revenue
+
+	column units
+		dataType: double
+		summarizeBy: none
+		sourceColumn: units
+
+	column invoices
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: invoices
+
+	partition fact_orders = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\fact_orders.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    EmptyToNull = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				    Typed = Table.TransformColumnTypes(EmptyToNull, {{"customer_id", Int64.Type}, {"order_date", type date}, {"revenue", type number}, {"units", type number}, {"invoices", Int64.Type}}, "en-US")
+				in
+				    Typed

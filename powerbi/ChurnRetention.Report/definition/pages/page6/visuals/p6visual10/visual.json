@@ -1,0 +1,96 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "p6visual10",
+  "position": {
+    "x": 20,
+    "y": 410,
+    "z": 10000,
+    "width": 480,
+    "height": 290,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_strategy"
+                    }
+                  },
+                  "Property": "strategy"
+                }
+              },
+              "queryRef": "fact_strategy.strategy",
+              "nativeQueryRef": "strategy",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_strategy"
+                    }
+                  },
+                  "Property": "Strategy Net Benefit (Simulated)"
+                }
+              },
+              "queryRef": "fact_strategy.Strategy Net Benefit (Simulated)",
+              "nativeQueryRef": "Strategy Net Benefit (Simulated)"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_strategy"
+                  }
+                },
+                "Property": "Strategy Net Benefit (Simulated)"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Net benefit by strategy (simulated, not filtered)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

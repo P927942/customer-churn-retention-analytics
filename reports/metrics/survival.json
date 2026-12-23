@@ -1,0 +1,19 @@
+{
+  "customers": 4888,
+  "events": 3989,
+  "censored_share": 0.18391980360065463,
+  "median_survival_days": 90.0,
+  "survival_90d": 0.4074936001861762,
+  "survival_180d": 0.18970270786605337,
+  "survival_365d": 0.06198555854422844,
+  "customers_past_day_90": 1751,
+  "median_survival_days_if_past_day_90": 175.0,
+  "median_days_to_second_order": 126.0,
+  "repeat_by_30d": 0.1716595815849572,
+  "repeat_by_60d": 0.3229076356304236,
+  "repeat_by_90d": 0.4202479622286478,
+  "repeat_by_180d": 0.5804236200032393,
+  "repeat_by_365d": 0.7048764275609636,
+  "cox_concordance_train": 0.5853037601445672,
+  "cox_concordance_test": 0.5739491050442957
+}

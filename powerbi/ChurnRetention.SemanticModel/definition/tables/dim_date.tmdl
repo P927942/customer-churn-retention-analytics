@@ -1,0 +1,52 @@
+table dim_date
+	dataCategory: Time
+
+	column date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: date
+
+	column year
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: year
+
+	column quarter
+		dataType: string
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column month_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month_sort
+
+	column month_sort
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: month_sort
+
+	hierarchy Calendar
+
+		level Year
+			column: year
+
+		level Quarter
+			column: quarter
+
+		level Month
+			column: month_name
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\dim_date.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    EmptyToNull = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				    Typed = Table.TransformColumnTypes(EmptyToNull, {{"date", type date}, {"year", Int64.Type}, {"quarter", type text}, {"month_name", type text}, {"month_sort", Int64.Type}}, "en-US")
+				in
+				    Typed

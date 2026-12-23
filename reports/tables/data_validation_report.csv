@@ -1,0 +1,11 @@
+check,failing_rows,status
+No missing values in key columns,0,PASS
+All quantities are positive,0,PASS
+All prices are positive,0,PASS
+Line revenue = quantity x price,0,PASS
+All dates are inside the data period,0,PASS
+No exact duplicate sales lines,0,PASS
+Every stock code is a product,0,PASS
+Each invoice belongs to one customer,0,PASS
+No cancellation invoices among sales,0,PASS
+All refund lines are negative,0,PASS

@@ -1,0 +1,9 @@
+strategy,customers,campaign_cost,net_benefit,roi
+Optimized plan,2790.0,4999.985213,23672.730054,4.73456
+Personalised product email to everyone,2876.0,2876.0,16978.057034,5.903358
+Highest revenue at risk first,267.0,4988.605764,11519.904303,2.309243
+Highest CLV first,526.0,4993.119556,9285.234183,1.859606
+Reminder email to everyone,2876.0,719.0,9208.028517,12.806716
+Highest past revenue first,550.0,4996.204951,8736.979683,1.748723
+Random customers (average of 300),440.903333,4991.414813,5915.042775,1.185038
+Highest lapse risk first,703.0,4997.489202,5662.4721,1.133063

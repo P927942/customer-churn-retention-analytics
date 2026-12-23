@@ -1,0 +1,59 @@
+{
+  "selected_model": "Logistic regression",
+  "train_rows": 10408,
+  "test_rows": 1901,
+  "train_lapse_rate": 0.4643543428132206,
+  "test_lapse_rate": 0.3093108890057864,
+  "test_metrics": {
+    "roc_auc": 0.7667451596023024,
+    "pr_auc": 0.5695405701915301,
+    "precision": 0.42705786471067647,
+    "recall": 0.891156462585034,
+    "f1": 0.5774104683195592,
+    "brier": 0.19351275811962187,
+    "calibration_error": 0.13084368986194916,
+    "threshold": 0.33999999999999986
+  },
+  "test_roc_auc_95ci": [
+    0.7441262599723212,
+    0.787669273337046
+  ],
+  "test_top_decile_lift": 2.109953455066237,
+  "autumn_log_odds_shift": -0.7404095766742103,
+  "test_metrics_after_seasonal_correction": {
+    "roc_auc": 0.7667451596023024,
+    "pr_auc": 0.5695405701915301,
+    "precision": 0.48326359832635984,
+    "recall": 0.7857142857142857,
+    "f1": 0.5984455958549223,
+    "brier": 0.17425476014510735,
+    "calibration_error": 0.01990200851665462,
+    "threshold": 0.2799999999999999
+  },
+  "brier_gain_95ci": [
+    0.012985686755585436,
+    0.02512848629391287
+  ],
+  "calibration_error_gain_95ci": [
+    0.07053230184005757,
+    0.12030331878595134
+  ],
+  "strict_autumn_log_odds_shift": -0.9440774092672655,
+  "test_metrics_strict_correction": {
+    "roc_auc": 0.7667451596023024,
+    "pr_auc": 0.5695405701915301,
+    "precision": 0.5073529411764706,
+    "recall": 0.7040816326530612,
+    "f1": 0.5897435897435898,
+    "brier": 0.17597387666089012,
+    "calibration_error": 0.03853586113585743,
+    "threshold": 0.2799999999999999
+  },
+  "winter_actual_rate": 0.6070432357043236,
+  "winter_predicted_rate": 0.3281699580784805,
+  "winter_roc_auc": 0.7756977575636803,
+  "winter_log_odds_shift": 0.7671699565707968,
+  "scored_customers": 2876,
+  "mean_churn_probability_raw": 0.4332356069667629,
+  "mean_churn_probability": 0.5736489627179707
+}

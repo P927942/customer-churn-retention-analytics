@@ -1,0 +1,13 @@
+{
+  "customers": 5839,
+  "orders": 32717,
+  "sales_lines": 770543,
+  "gross_revenue": 16482649.689999998,
+  "refunded_value": 161743.52000000002,
+  "net_revenue": 16320906.169999998,
+  "lapsed_customers": 2963,
+  "lapse_rate": 0.5074499058057886,
+  "one_time_customers": 1667,
+  "lapsed_customers_net_revenue": 3073732.09,
+  "top_10pct_revenue_share": 0.6315225032630649
+}

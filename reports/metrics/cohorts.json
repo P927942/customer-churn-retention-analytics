@@ -1,0 +1,15 @@
+{
+  "comparable_cohorts": 23,
+  "month_1_retention": 0.20894883322628988,
+  "month_3_retention": 0.21101992966002345,
+  "month_6_retention": 0.18414387031408308,
+  "month_12_retention": 0.18412213740458017,
+  "biggest_drop_month": 1,
+  "worst_month_1_cohort": "2010-12",
+  "worst_month_1_retention": 0.09090909090909091,
+  "best_month_1_cohort": "2011-10",
+  "best_month_1_retention": 0.3167420814479638,
+  "retention_m1_m3_2010_h1": 0.22088554720133668,
+  "retention_m1_m3_2011_h1": 0.2021780303030303,
+  "p_value": 0.07246982009440688
+}

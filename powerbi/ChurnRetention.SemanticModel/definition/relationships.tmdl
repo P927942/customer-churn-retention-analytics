@@ -1,0 +1,7 @@
+relationship fact_orders_customer_id
+	fromColumn: fact_orders.customer_id
+	toColumn: dim_customer.customer_id
+
+relationship fact_orders_order_date
+	fromColumn: fact_orders.order_date
+	toColumn: dim_date.date
